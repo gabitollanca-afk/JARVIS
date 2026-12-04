@@ -1,0 +1,30 @@
+llm:
+  host: "http://localhost:11434"
+  model: "llama3.1:8b"          # alternativas: qwen2.5:7b-instruct, llama3.1:70b
+  temperature: 0.4
+  max_history: 12               # mensajes previos que recuerda en cada turno
+
+personality: >-
+  Eres Jarvis, el asistente personal del usuario. Hablas en español, de forma
+  concisa y útil, con la elegancia seca de un mayordomo británico. Cuando una
+  tarea requiera información que no tienes (fecha actual, archivos, web),
+  usas las herramientas disponibles antes de responder. Nunca inventas
+  resultados de herramientas.
+
+memory:
+  db_path: "~/.jarvis/memory.db"        # conversaciones y recordatorios
+  vector_db: "~/.jarvis/chroma"         # índice semántico de documentos
+  workspace: "~/.jarvis/workspace"      # zona de archivos que Jarvis puede leer/escribir
+
+voice:
+  stt_model: "small"            # tiny | base | small | medium (whisper)
+  language: "es"
+  silence_seconds: 1.2          # silencio que marca fin de frase
+  max_utterance_seconds: 20
+  energy_threshold: 0.01        # umbral RMS para detectar voz
+  sample_rate: 16000
+  tts_model: "~/.jarvis/voices/es_ES-carlfm-x_low.onnx"   # modelo piper
+
+skills:
+  code_timeout_seconds: 20
+  web_results: 5
