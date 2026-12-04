@@ -1,0 +1,46 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "jarvis"
+version = "0.1.0"
+description = "Asistente personal de voz 100% local y privado (Jarvis)"
+requires-python = ">=3.10"
+dependencies = [
+    "requests>=2.31",
+    "pyyaml>=6.0",
+]
+
+[project.optional-dependencies]
+voice = [
+    "faster-whisper>=1.0",
+    "piper-tts>=1.2",
+    "sounddevice>=0.4.6",
+    "numpy>=1.24",
+    "scipy>=1.10",
+]
+memory = [
+    "chromadb>=0.5",
+]
+web = [
+    "ddgs>=9.0",
+]
+server = [
+    "flask>=3.0",
+]
+telegram = [
+    "python-telegram-bot>=21.0",
+]
+system = [
+    "psutil>=5.9",
+]
+dev = [
+    "pytest>=8.0",
+]
+
+[project.scripts]
+jarvis = "jarvis.__main__:main"
+
+[tool.setuptools.packages.find]
+include = ["jarvis*"]

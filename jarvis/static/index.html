@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b1220">
+<title>J.A.R.V.I.S.</title>
+<style>
+  :root { --bg:#0b1220; --panel:#111a2e; --line:#1e2c4a; --cyan:#22d3ee; --text:#e6f1ff; --dim:#8aa2c8; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { background:radial-gradient(1200px 600px at 50% -10%, #14233f 0%, var(--bg) 60%);
+         color:var(--text); font-family:-apple-system,system-ui,"Segoe UI",Roboto,sans-serif;
+         height:100dvh; display:flex; flex-direction:column; }
+  header { text-align:center; padding:14px; border-bottom:1px solid var(--line); }
+  .core { width:54px; height:54px; margin:0 auto 6px; border-radius:50%;
+          background:radial-gradient(circle at 50% 40%, #7df9ff 0%, #0e7490 55%, transparent 75%);
+          box-shadow:0 0 24px #22d3ee88, inset 0 0 12px #22d3ee55;
+          animation:pulse 2.4s ease-in-out infinite; }
+  @keyframes pulse { 0%,100%{transform:scale(1);opacity:.9} 50%{transform:scale(1.06);opacity:1} }
+  h1 { font-size:15px; letter-spacing:6px; color:var(--cyan); font-weight:600; }
+  #chat { flex:1; overflow-y:auto; padding:14px; display:flex; flex-direction:column; gap:10px; }
+  .msg { max-width:82%; padding:10px 14px; border-radius:16px; line-height:1.45; font-size:15px;
+         white-space:pre-wrap; word-break:break-word; }
+  .user { align-self:flex-end; background:#155e75; border-bottom-right-radius:4px; }
+  .jarvis { align-self:flex-start; background:var(--panel); border:1px solid var(--line);
+            border-bottom-left-radius:4px; }
+  .meta { font-size:11px; color:var(--dim); margin-top:4px; }
+  .typing { align-self:flex-start; color:var(--dim); font-style:italic; padding:4px 8px; }
+  form { display:flex; gap:8px; padding:10px 12px calc(10px + env(safe-area-inset-bottom));
+         border-top:1px solid var(--line); background:var(--panel); }
+  input[type=text] { flex:1; background:var(--bg); border:1px solid var(--line); color:var(--text);
+         border-radius:22px; padding:12px 16px; font-size:16px; outline:none; }
+  input[type=text]:focus { border-color:var(--cyan); }
+  .mic, button.send { border:none; border-radius:50%; width:46px; height:46px; font-size:19px;
+         cursor:pointer; display:grid; place-items:center; flex-shrink:0; }
+  .mic { background:var(--panel); border:1px solid var(--line); }
+  .mic:active { background:#0e7490; }
+  button.send { background:var(--cyan); color:#04212b; }
+  input[type=file] { display:none; }
+  audio { width:100%; margin-top:6px; }
+</style>
+</head>
+<body>
+<header>
+  <div class="core"></div>
+  <h1>J.A.R.V.I.S.</h1>
+</header>
+<div id="chat"></div>
+<form id="form">
+  <label class="mic" title="Nota de voz">
+    🎤<input type="file" id="file" accept="audio/*" capture="microphone">
+  </label>
+  <input type="text" id="text" placeholder="Escribe a Jarvis…" autocomplete="off">
+  <button class="send" type="submit">➤</button>
+</form>
+<script>
+const chat = document.getElementById("chat");
+const form = document.getElementById("form");
+const text = document.getElementById("text");
+const file = document.getElementById("file");
+
+function bubble(cls, body) {
+  const div = document.createElement("div");
+  div.className = "msg " + cls;
+  div.innerHTML = body;
+  chat.appendChild(div);
+  chat.scrollTop = chat.scrollHeight;
+  return div;
+}
+const typing = () => bubble("typing", "Jarvis está pensando…");
+const stopTyping = (el) => el.remove();
+
+form.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const value = text.value.trim();
+  if (!value) return;
+  text.value = "";
+  bubble("user", value);
+  const t = typing();
+  try {
+    const r = await fetch("/api/chat", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({text: value})
+    });
+    const data = await r.json();
+    stopTyping(t);
+    bubble("jarvis", data.reply || data.error || "…");
+  } catch {
+    stopTyping(t);
+    bubble("jarvis", "⚠️ No pude contactar al servidor.");
+  }
+});
+
+file.addEventListener("change", async () => {
+  const f = file.files[0];
+  if (!f) return;
+  file.value = "";
+  const t = typing();
+  const fd = new FormData();
+  fd.append("audio", f);
+  try {
+    const r = await fetch("/api/voice", {method: "POST", body: fd});
+    const data = await r.json();
+    stopTyping(t);
+    if (data.error) { bubble("jarvis", "⚠️ " + data.error); return; }
+    bubble("user", "🎙️ " + (data.heard || "(audio)"));
+    const audioTag = data.audio ? `<audio controls autoplay src="${data.audio}"></audio>` : "";
+    bubble("jarvis", (data.reply || "") + audioTag);
+  } catch {
+    stopTyping(t);
+    bubble("jarvis", "⚠️ Error enviando el audio.");
+  }
+});
+</script>
+</body>
+</html>
