@@ -26,6 +26,12 @@ memory = [
 web = [
     "ddgs>=9.0",
 ]
+server = [
+    "flask>=3.0",
+]
+telegram = [
+    "python-telegram-bot>=21.0",
+]
 system = [
     "psutil>=5.9",
 ]

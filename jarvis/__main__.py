@@ -16,6 +16,9 @@ def main(argv=None):
     sub.add_parser("voice", help="Conversación por voz completa")
     ingest = sub.add_parser("ingest", help="Indexar una carpeta de documentos (.txt, .md)")
     ingest.add_argument("folder", help="Carpeta a indexar")
+    serve = sub.add_parser("serve", help="Servidor web para usar Jarvis desde el celular")
+    serve.add_argument("--port", type=int, default=8000)
+    sub.add_parser("telegram", help="Bot de Telegram (requiere JARVIS_TELEGRAM_TOKEN)")
 
     args = parser.parse_args(argv)
     config = load_config(args.config)
@@ -34,6 +37,14 @@ def main(argv=None):
         index = DocumentIndex(config.memory.vector_db)
         added = index.ingest_folder(Path(args.folder))
         print(f"✅ {added} fragmentos indexados en {config.memory.vector_db}")
+    elif args.command == "serve":
+        from jarvis.server import run_server
+
+        run_server(config, args.port)
+    elif args.command == "telegram":
+        from jarvis.telegram_bot import run_telegram
+
+        run_telegram(config)
 
 
 if __name__ == "__main__":

@@ -35,6 +35,8 @@ ollama pull llama3.1:8b        # 8 GB RAM — recomendado
 
 # 2. Jarvis y dependencias de voz, memoria y web
 pip install -e ".[voice,memory,web,system]"
+# Para usarlo desde el celular añade: pip install -e ".[server]"  (web local)
+# o: pip install -e ".[telegram]"                                    (desde cualquier parte)
 
 # 3. Voz en español para Piper (elige una de VOICES.md de piper)
 mkdir -p ~/.jarvis/voices
@@ -53,8 +55,49 @@ jarvis chat
 jarvis chat            # modo texto (ideal para empezar y depurar)
 jarvis voice           # modo voz completo: habla y escucha
 jarvis ingest ~/notas  # indexa tus documentos para que los conozca
+jarvis serve           # 📱 app web para tu celular (misma red WiFi)
+jarvis telegram        # 🌍 bot de Telegram (desde cualquier parte)
 pytest                 # tests del núcleo (sin hardware)
 ```
+
+## 📱 Jarvis en tu celular
+
+Jarvis necesita una máquina donde vivir (tu PC, una laptop vieja o una Raspberry Pi):
+ahí corren Ollama, Whisper y Piper. El celular es su ventana.
+
+### Opción A — App web (misma red WiFi)
+
+```bash
+pip install -e ".[server]"
+jarvis serve
+# → Te muestra la IP, por ejemplo: http://192.168.1.42:8000
+```
+
+1. Conecta el celular a la **misma WiFi** que esa máquina
+2. Abre `http://<esa-ip>:8000` en el navegador del celular
+3. "Añadir a pantalla de inicio" → tienes a Jarvis como app, con chat y notas de voz 🎤
+
+El servidor **solo escucha en tu red local** (no abre puertos a internet).
+El botón 🎤 graba con la app nativa del teléfono porque los navegadores exigen HTTPS
+para el micrófono en vivo por HTTP; si quieres micro en tiempo real, sirve la página
+con HTTPS (mkcert/Caddy).
+
+### Opción B — Bot de Telegram (desde cualquier parte)
+
+```bash
+pip install -e ".[telegram]"
+# 1. Habla con @BotFather en Telegram → /newbot → guarda el token
+# 2. Exporta el token y arranca:
+export JARVIS_TELEGRAM_TOKEN="123456:ABC-tu-token"
+jarvis telegram
+```
+
+Jarvis responde a tus mensajes y notas de voz desde cualquier red, y te contesta
+con texto y audio. Ideal si quieres que el PC quede en casa encendido y Jarvis
+te acompañe fuera.
+
+> Los recordatorios se anuncian por los altavoces de la máquina donde corre Jarvis
+> (y por consola). En una versión futura llegarán también como notificación al celular.
 
 Prueba en modo texto: *«¿qué hora es?», «recuérdame llamar a mamá en 30 minutos»,
 «busca en la web el precio del bitcoin», «ejecuta este cálculo…», «busca en mis
